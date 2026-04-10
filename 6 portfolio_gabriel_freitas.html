@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabriel Freitas — Direct Response Copywriter</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0A0A0A; --chrome: #B0B3B8; --chrome-lt: #D8DADC; --chrome-dim: #7A7D82;
+    --white: #FFFFFF; --text: #1C1C1C; --text-mid: #555555; --light: #F2F2F2; --mid: #CCCCCC;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--white); color: var(--text); line-height: 1.7; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(10,10,10,0.97); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: space-between; padding: 0 5%; height: 60px; border-bottom: 1px solid rgba(176,179,184,0.2); }
+  .nav-logo { font-size: 18px; font-weight: 700; color: var(--white); }
+  .nav-logo span { color: var(--chrome); }
+  .nav-right { display: flex; align-items: center; gap: 24px; }
+  .nav-links { display: flex; gap: 24px; list-style: none; }
+  .nav-links a { color: var(--chrome-dim); text-decoration: none; font-size: 12px; letter-spacing: 0.8px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--chrome-lt); }
+  .lang-toggle { display: flex; border: 1px solid rgba(176,179,184,0.3); border-radius: 3px; overflow: hidden; }
+  .lang-btn { background: transparent; border: none; cursor: pointer; padding: 6px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--chrome-dim); transition: all 0.2s; }
+  .lang-btn.active { background: var(--chrome); color: var(--black); }
+  .lang-btn:hover:not(.active) { color: var(--chrome-lt); }
+
+  /* ADMIN BUTTON */
+  .admin-btn { position: fixed; bottom: 24px; right: 24px; z-index: 200; background: var(--chrome); color: var(--black); border: none; border-radius: 3px; padding: 10px 18px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+  .admin-btn:hover { background: var(--chrome-lt); }
+
+  /* ADMIN PANEL */
+  .admin-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 20px; }
+  .admin-overlay.open { display: flex; }
+  .admin-panel { background: #111; border: 1px solid rgba(176,179,184,0.2); border-radius: 6px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 32px; }
+  .admin-panel h2 { color: var(--chrome); font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .admin-panel p { color: var(--chrome-dim); font-size: 13px; margin-bottom: 28px; line-height: 1.6; }
+  .admin-panel p code { background: rgba(176,179,184,0.1); padding: 2px 6px; border-radius: 3px; font-size: 12px; color: var(--chrome); }
+  .admin-section { margin-bottom: 28px; }
+  .admin-section h3 { color: var(--chrome-dim); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(176,179,184,0.1); }
+  .admin-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .admin-row input { flex: 1; background: #1a1a1a; border: 1px solid rgba(176,179,184,0.15); border-radius: 3px; padding: 9px 12px; font-size: 13px; color: var(--chrome-lt); outline: none; transition: border-color 0.2s; }
+  .admin-row input:focus { border-color: rgba(176,179,184,0.4); }
+  .admin-row input::placeholder { color: rgba(176,179,184,0.25); }
+  .admin-row .label-input { width: 140px; flex: none; }
+  .btn-add { background: transparent; border: 1px dashed rgba(176,179,184,0.25); border-radius: 3px; color: var(--chrome-dim); font-size: 12px; padding: 8px 14px; cursor: pointer; width: 100%; margin-top: 4px; transition: all 0.2s; }
+  .btn-add:hover { border-color: var(--chrome-dim); color: var(--chrome); }
+  .btn-remove { background: transparent; border: none; color: rgba(176,179,184,0.3); font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; flex-shrink: 0; }
+  .btn-remove:hover { color: #e25; }
+  .admin-actions { display: flex; gap: 10px; margin-top: 28px; }
+  .btn-save { flex: 1; background: var(--chrome); color: var(--black); border: none; border-radius: 3px; padding: 12px; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+  .btn-save:hover { background: var(--chrome-lt); }
+  .btn-cancel { background: transparent; border: 1px solid rgba(176,179,184,0.2); border-radius: 3px; padding: 12px 20px; font-size: 13px; color: var(--chrome-dim); cursor: pointer; }
+  .btn-cancel:hover { border-color: rgba(176,179,184,0.4); color: var(--chrome); }
+
+  /* HERO */
+  #hero { background: var(--black); min-height: 100vh; display: flex; align-items: center; padding: 100px 5% 80px; position: relative; overflow: hidden; }
+  #hero::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(176,179,184,0.03) 80px, rgba(176,179,184,0.03) 81px); pointer-events: none; }
+  .hero-inner { max-width: 860px; position: relative; z-index: 1; }
+  .hero-tag { display: inline-block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--chrome-dim); border: 1px solid rgba(176,179,184,0.3); padding: 6px 16px; border-radius: 2px; margin-bottom: 32px; }
+  .hero-name { font-size: clamp(52px, 8vw, 96px); font-weight: 800; line-height: 1.0; color: var(--white); margin-bottom: 4px; }
+  .hero-name-chrome { font-size: clamp(52px, 8vw, 96px); font-weight: 800; line-height: 1.0; color: var(--chrome); margin-bottom: 32px; display: block; }
+  .hero-divider { width: 64px; height: 3px; background: var(--chrome); margin-bottom: 32px; }
+  .hero-title { font-size: clamp(18px, 2.5vw, 26px); color: var(--chrome-lt); font-weight: 400; margin-bottom: 24px; }
+  .hero-meta { display: flex; gap: 32px; flex-wrap: wrap; }
+  .hero-meta-item { font-size: 14px; color: var(--chrome-dim); }
+  .hero-meta-item strong { color: var(--white); font-weight: 600; }
+  .chrome-strip { background: var(--chrome); padding: 14px 5%; font-size: 15px; font-weight: 700; font-style: italic; color: var(--black); }
+
+  /* SECTIONS */
+  section { padding: 96px 5%; }
+  section:nth-child(even) { background: var(--light); }
+  .section-inner { max-width: 900px; margin: 0 auto; }
+  .section-tag { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--chrome-dim); font-weight: 600; margin-bottom: 8px; }
+  .section-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; color: var(--black); margin-bottom: 16px; line-height: 1.1; }
+  .section-divider { height: 3px; background: var(--chrome); width: 48px; margin-bottom: 40px; }
+
+  .traj-block { border-left: 3px solid var(--mid); padding-left: 24px; margin-bottom: 28px; position: relative; }
+  .traj-block::before { content: ''; width: 10px; height: 10px; background: var(--chrome); border-radius: 50%; position: absolute; left: -6.5px; top: 6px; }
+  .traj-block p { font-size: 15px; color: var(--text); line-height: 1.8; text-align: justify; }
+  .traj-block p + p { margin-top: 12px; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 3px; background: var(--mid); border: 3px solid var(--mid); margin-bottom: 20px; }
+  .metric-card { background: var(--black); padding: 28px 20px; text-align: center; }
+  .metric-number { font-size: clamp(22px, 3vw, 34px); font-weight: 800; color: var(--chrome); line-height: 1.1; margin-bottom: 8px; }
+  .metric-label { font-size: 11px; color: var(--chrome-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+  .metrics-note { font-size: 13px; color: var(--text-mid); font-style: italic; }
+
+  .formato-text { font-size: 15px; color: var(--text); line-height: 1.8; text-align: justify; padding: 24px; background: var(--white); border-left: 4px solid var(--chrome); }
+
+  .nicho-list { display: flex; flex-direction: column; }
+  .nicho-item { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--mid); }
+  .nicho-item:last-child { border-bottom: none; }
+  .nicho-num { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--chrome-dim); margin-bottom: 4px; }
+  .nicho-name { font-size: 17px; font-weight: 700; color: var(--black); }
+  .nicho-desc { font-size: 14px; color: var(--text-mid); line-height: 1.7; padding-top: 2px; }
+
+  /* ADS */
+  #ads { background: var(--black); }
+  #ads .section-tag { color: var(--chrome-dim); }
+  #ads .section-title { color: var(--white); }
+  #ads .section-divider { background: var(--chrome); }
+  .section-intro { font-size: 15px; color: var(--chrome-dim); margin-bottom: 36px; }
+  .ads-tabs { display: flex; margin-bottom: 32px; border-bottom: 2px solid rgba(176,179,184,0.15); }
+  .ads-tab { background: transparent; border: none; cursor: pointer; padding: 10px 24px; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--chrome-dim); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; text-transform: uppercase; }
+  .ads-tab.active { color: var(--chrome); border-bottom-color: var(--chrome); }
+  .ads-panel { display: none; }
+  .ads-panel.active { display: block; }
+  .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  .ad-card { background: #161616; border: 1px solid rgba(176,179,184,0.15); border-radius: 4px; overflow: hidden; transition: border-color 0.2s; }
+  .ad-card:hover { border-color: rgba(176,179,184,0.4); }
+  .ad-card iframe { width: 100%; aspect-ratio: 16/9; border: none; display: block; }
+  .ad-card img { width: 100%; display: block; object-fit: cover; }
+  .ad-card-label { padding: 10px 14px; font-size: 11px; color: var(--chrome-dim); border-top: 1px solid rgba(176,179,184,0.1); text-transform: uppercase; letter-spacing: 0.5px; }
+  .ads-empty { color: rgba(176,179,184,0.25); font-size: 14px; padding: 48px 0; text-align: center; border: 1px dashed rgba(176,179,184,0.1); border-radius: 4px; }
+
+  /* CONTACT */
+  #contato { background: var(--black); }
+  #contato .section-tag { color: var(--chrome-dim); }
+  #contato .section-title { color: var(--white); }
+  #contato .section-divider { background: var(--chrome); }
+  .contact-grid { display: flex; flex-direction: column; gap: 20px; }
+  .contact-item { display: flex; gap: 16px; align-items: center; }
+  .contact-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--chrome-dim); min-width: 90px; }
+  .contact-value { font-size: 16px; font-weight: 600; color: var(--white); text-decoration: none; }
+  .contact-value:hover { color: var(--chrome); }
+  .contact-divider { width: 100%; height: 1px; background: rgba(176,179,184,0.15); }
+  footer { background: #050505; padding: 24px 5%; text-align: center; font-size: 12px; color: var(--chrome-dim); border-top: 1px solid rgba(176,179,184,0.1); }
+
+  /* LANG */
+  [data-lang] { display: none; }
+  body.lang-en [data-lang="en"] { display: block; }
+  body.lang-pt [data-lang="pt"] { display: block; }
+  [data-lang-inline] { display: none; }
+  body.lang-en [data-lang-inline="en"] { display: inline; }
+  body.lang-pt [data-lang-inline="pt"] { display: inline; }
+
+  @media (max-width: 680px) {
+    .nav-links { display: none; }
+    .nicho-item { grid-template-columns: 1fr; gap: 8px; }
+    .ads-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="lang-en">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Gabriel <span>Freitas</span></div>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#trajetoria"><span data-lang-inline="en">About</span><span data-lang-inline="pt">Sobre</span></a></li>
+      <li><a href="#resultados"><span data-lang-inline="en">Results</span><span data-lang-inline="pt">Resultados</span></a></li>
+      <li><a href="#ads">Ads</a></li>
+      <li><a href="#nichos"><span data-lang-inline="en">Niches</span><span data-lang-inline="pt">Nichos</span></a></li>
+      <li><a href="#contato"><span data-lang-inline="en">Contact</span><span data-lang-inline="pt">Contato</span></a></li>
+    </ul>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('pt')">PT</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ADMIN BUTTON -->
+<button class="admin-btn" onclick="openAdmin()">⚙ Manage Ads</button>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <h2>Manage Ads</h2>
+    <p>
+      Paste your Google Drive links below. Make sure each file is set to <strong style="color:var(--chrome)">"Anyone with the link"</strong> in Drive sharing settings.<br><br>
+      Accepts full links like:<br>
+      <code>https://drive.google.com/file/d/1aBcDeFg.../view</code>
+    </p>
+
+    <div class="admin-section">
+      <h3>Video Ads</h3>
+      <div id="video-rows"></div>
+      <button class="btn-add" onclick="addRow('video')">+ Add video</button>
+    </div>
+
+    <div class="admin-section">
+      <h3>Image Ads</h3>
+      <div id="image-rows"></div>
+      <button class="btn-add" onclick="addRow('image')">+ Add image</button>
+    </div>
+
+    <div class="admin-actions">
+      <button class="btn-save" onclick="saveAds()">Save & Apply</button>
+      <button class="btn-cancel" onclick="closeAdmin()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">
+      <span data-lang-inline="en">Portfolio — Direct Response Copywriter</span>
+      <span data-lang-inline="pt">Portfólio — Copywriter de Resposta Direta</span>
+    </div>
+    <div class="hero-name">Gabriel</div>
+    <span class="hero-name-chrome">Freitas</span>
+    <div class="hero-divider"></div>
+    <div class="hero-title">
+      <span data-lang-inline="en">Direct Response Copywriter</span>
+      <span data-lang-inline="pt">Copywriter de Resposta Direta</span>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span data-lang-inline="en">Specialties:</span><span data-lang-inline="pt">Especialidades:</span> <strong>ED · Diabetes · Weight Loss</strong></div>
+      <div class="hero-meta-item"><span data-lang-inline="en">Languages:</span><span data-lang-inline="pt">Idiomas:</span> <strong>Portuguese · English</strong></div>
+      <div class="hero-meta-item"><span data-lang-inline="en">Market:</span><span data-lang-inline="pt">Mercado:</span> <strong>USA</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="chrome-strip">
+  <span data-lang-inline="en">Turning words into revenue.</span>
+  <span data-lang-inline="pt">Transformando palavras em receita.</span>
+</div>
+
+<!-- TRAJECTORY -->
+<section id="trajetoria">
+  <div class="section-inner">
+    <div class="section-tag">01 · <span data-lang-inline="en">About</span><span data-lang-inline="pt">Sobre Mim</span></div>
+    <div class="section-title"><span data-lang-inline="en">My Story</span><span data-lang-inline="pt">Trajetória</span></div>
+    <div class="section-divider"></div>
+    <div data-lang="en">
+      <div class="traj-block"><p>I entered the digital market in 2021. For the first three years — from 2021 to August 2024 — I was trying to run info products with no network, no capital, and consequently no results.</p></div>
+      <div class="traj-block"><p>In August 2024, I joined Agência Titan, my first real contact with the direct response and nutraceuticals market. At the time, I didn't know it was possible to enter as a copywriter without results, so I joined as a video editor — where I had more experience. I started as a junior and left in March 2025 as the company's head of editing.</p></div>
+      <div class="traj-block">
+        <p>After March 2025, I joined the last company I worked at, already in the role of copywriter. I was the first editor and copywriter there — the operation was still in its early stages.</p>
+        <p>After 5 months, another copywriter joined, but he worked exclusively on YouTube. I never fully understood the reason for that split — I never wrote for YouTube and it held back my growth significantly. I had a lot I wanted to test, but I was told not to write. There was no head of copy either, so I had to learn and make every decision on my own.</p>
+      </div>
+      <div class="traj-block">
+        <p>In August 2025, I had my first real scale on Meta, in the ED niche. My video and image ads generated $199,637 in direct revenue, within a total billing of $628,774.91.</p>
+        <p>After that, Facebook became chaotic and we couldn't replicate another scale on Meta until February 2026. There were YouTube results in that period, but since I wasn't writing for that channel, they don't count.</p>
+      </div>
+      <div class="traj-block">
+        <p>In February 2026, we scaled again on Meta — this time in the diabetes niche. That round ran entirely on images: no video from any copywriter on the team worked. My ads generated $175,819 within a total scale of $414,726.</p>
+        <p>In March 2026, even with an unstable YouTube traffic source, I managed $13k in the ED niche — a small result in context, but relevant given the difficult environment.</p>
+      </div>
+      <div class="traj-block"><p>It was only in February that the editor I had trained took the head of editing position, and I became copy-only. Before that, I was responsible for training editors, organizing VSLs on Vturb, and editing pre-lead and micro-lead plugs. In both companies, I trained every editor from junior level — two of them became heads. At Titan, I was the one who trained the head of editing as well.</p></div>
+    </div>
+    <div data-lang="pt">
+      <div class="traj-block"><p>Entrei no mercado digital em 2021. Nos primeiros três anos — de 2021 até agosto de 2024 — fiquei tentando rodar info, sem networking, sem capital e, consequentemente, sem resultado.</p></div>
+      <div class="traj-block"><p>Em agosto de 2024 entrei na Agência Titan, meu primeiro contato real com o mercado de resposta direta e nutraceuticos. Na época, não sabia que era possível entrar como copy sem ter resultados, então entrei como editor, que era onde eu tinha mais familiaridade. Entrei lá como junior, fiquei até março de 2025 e saí como head de edição da empresa.</p></div>
+      <div class="traj-block">
+        <p>Depois de março de 2025, entrei na última empresa onde estava, já na função de copy. Lá dentro acumulei as funções: fui o primeiro editor e copy da empresa — a operação ainda estava no início.</p>
+        <p>Depois de 5 meses lá dentro, entrou outro copy na operação, mas ele ficava exclusivamente com o YouTube. Nunca entendi bem o porquê dessa divisão — não cheguei a escrever para a fonte do YouTube e isso me atrapalhou bastante na minha evolução como copy. Nesse tempo iria testar muita coisa, mas me proibiram de escrever. E não tinha nenhum head de copy lá dentro, então tive que aprender e tomar decisões sozinho como copy.</p>
+      </div>
+      <div class="traj-block">
+        <p>Em agosto de 2025 tive minha primeira escala real no Meta, no nicho de ED. Meus anúncios em vídeos e imagens geraram $199.637 dólares em receita direta, dentro de uma escala total de $628.774,91 de faturamento.</p>
+        <p>Depois disso o Facebook virou um caos e não conseguimos replicar outra escala no Meta até fevereiro de 2026. Houve resultados no YouTube nesse período, mas como eu não escrevia para esse canal na época, então não conta.</p>
+      </div>
+      <div class="traj-block">
+        <p>Em fevereiro de 2026 escalamos de novo no Meta — dessa vez no nicho de diabetes. Nessa rodada, apenas com imagens: nenhum vídeo de nenhum copy da operação encaixou. Meus anúncios fizeram $175.819 dentro de uma escala total de $414.726.</p>
+        <p>Em março de 2026, mesmo com a fonte instável no YouTube, consegui $13k no nicho de ED — um resultado pequeno no contexto, mas relevante dado o ambiente adverso.</p>
+      </div>
+      <div class="traj-block"><p>E foi só nesse mês de fevereiro que o editor que eu treinei tomou a posição de head e eu fiquei apenas como copy. Antes disso eu tomava conta do treinamento dos editores, organização de VSL no Vturb, edição de plug de pré-leads e micro leads nas VSLs. Nas duas empresas eu treinei todos os editores do junior até dois deles se tornarem heads — na Titan, o head de edição fui eu que treinei também.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="resultados">
+  <div class="section-inner">
+    <div class="section-tag">02 · <span data-lang-inline="en">Results</span><span data-lang-inline="pt">Resultados</span></div>
+    <div class="section-title"><span data-lang-inline="en">Numbers</span><span data-lang-inline="pt">Números</span></div>
+    <div class="section-divider"></div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-number">$199,637</div><div class="metric-label"><span data-lang-inline="en">Revenue — ED (Meta)</span><span data-lang-inline="pt">Resultado — ED (Meta)</span></div></div>
+      <div class="metric-card"><div class="metric-number">$628,774</div><div class="metric-label"><span data-lang-inline="en">Total Scale — ED</span><span data-lang-inline="pt">Escala Total — ED</span></div></div>
+      <div class="metric-card"><div class="metric-number">$175,819</div><div class="metric-label"><span data-lang-inline="en">Revenue — Diabetes (Meta)</span><span data-lang-inline="pt">Resultado — Diabetes (Meta)</span></div></div>
+      <div class="metric-card"><div class="metric-number">$414,726</div><div class="metric-label"><span data-lang-inline="en">Total Scale — Diabetes</span><span data-lang-inline="pt">Escala Total — Diabetes</span></div></div>
+    </div>
+    <p class="metrics-note">
+      <span data-lang-inline="en">ED scale — Aug/2025 (videos + images). Diabetes scale — Feb/2026 (images only). YouTube ED — Mar/2026: $13,000.</span>
+      <span data-lang-inline="pt">Escala de ED — ago/2025 (vídeos + imagens). Escala de Diabetes — fev/2026 (apenas imagens). YouTube ED — mar/2026: $13.000.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ADS -->
+<section id="ads">
+  <div class="section-inner">
+    <div class="section-tag">03 · Ads</div>
+    <div class="section-title">Ad Samples</div>
+    <div class="section-divider"></div>
+    <p class="section-intro"><span data-lang-inline="en">Video and image ads that ran and scaled on Meta.</span><span data-lang-inline="pt">Ads em vídeo e imagem que rodaram e escalaram no Meta.</span></p>
+    <div class="ads-tabs">
+      <button class="ads-tab active" onclick="switchTab(this,'panel-videos')"><span data-lang-inline="en">Video Ads</span><span data-lang-inline="pt">Vídeos</span></button>
+      <button class="ads-tab" onclick="switchTab(this,'panel-images')"><span data-lang-inline="en">Image Ads</span><span data-lang-inline="pt">Imagens</span></button>
+    </div>
+    <div class="ads-panel active" id="panel-videos">
+      <div class="ads-grid" id="grid-videos"><div class="ads-empty">No video ads yet. Click "Manage Ads" to add.</div></div>
+    </div>
+    <div class="ads-panel" id="panel-images">
+      <div class="ads-grid" id="grid-images"><div class="ads-empty">No image ads yet. Click "Manage Ads" to add.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATS -->
+<section id="formatos">
+  <div class="section-inner">
+    <div class="section-tag">04 · <span data-lang-inline="en">What I've Written</span><span data-lang-inline="pt">O que Já Escrevi</span></div>
+    <div class="section-title"><span data-lang-inline="en">Formats & Deliverables</span><span data-lang-inline="pt">Formatos e Entregas</span></div>
+    <div class="section-divider"></div>
+    <div data-lang="en"><div class="formato-text">During my time at the company, I focused primarily on video and image ads. I also wrote a few micro-leads for the ED niche, but the offers went through a refresh at that point — so I won't include those here as results.</div></div>
+    <div data-lang="pt"><div class="formato-text">Nesse tempo que fiquei na empresa eu foquei mais em ads em vídeos e imagens. Fiz algumas micro leads para ED, mas deu uma pequena oxigenada nas ofertas na época — então não vou colocar aqui como resultado.</div></div>
+  </div>
+</section>
+
+<!-- NICHES -->
+<section id="nichos">
+  <div class="section-inner">
+    <div class="section-tag">05 · <span data-lang-inline="en">Niches</span><span data-lang-inline="pt">Nichos</span></div>
+    <div class="section-title"><span data-lang-inline="en">Markets</span><span data-lang-inline="pt">Mercados de Atuação</span></div>
+    <div class="section-divider"></div>
+    <p style="font-size:15px;color:var(--text-mid);margin-bottom:32px;"><span data-lang-inline="en">All niches I've worked in were in the US market. In descending order of volume and results:</span><span data-lang-inline="pt">Todos os nichos em que rodei foram no mercado americano (USA). Em ordem decrescente de volume e resultado:</span></p>
+    <div class="nicho-list">
+      <div class="nicho-item"><div><div class="nicho-num"><span data-lang-inline="en">1. Biggest scale</span><span data-lang-inline="pt">1. Maior escala</span></div><div class="nicho-name">ED</div></div><div class="nicho-desc"><span data-lang-inline="en">My main niche and biggest scale. Video and image ads with emotional copy and a strong unique mechanism.</span><span data-lang-inline="pt">Meu nicho principal e onde obtive a maior escala. Anúncios em vídeo e imagem, com copy emocional e mecanismo único forte.</span></div></div>
+      <div class="nicho-item"><div><div class="nicho-num"><span data-lang-inline="en">2. Second scale</span><span data-lang-inline="pt">2. Segunda escala</span></div><div class="nicho-name">Diabetes</div></div><div class="nicho-desc"><span data-lang-inline="en">Second biggest scale. Ran entirely on image ads — no video from any copywriter on the team worked in this round.</span><span data-lang-inline="pt">Segunda maior escala. Rodou inteiramente com imagens — nenhum vídeo encaixou nessa operação, de nenhum copy da equipe.</span></div></div>
+      <div class="nicho-item"><div><div class="nicho-num"><span data-lang-inline="en">3. High volume</span><span data-lang-inline="pt">3. Volume alto</span></div><div class="nicho-name"><span data-lang-inline="en">Weight Loss</span><span data-lang-inline="pt">Emagrecimento</span></div></div><div class="nicho-desc"><span data-lang-inline="en">High-volume niche with fierce competition. Strong foundation in competitor research and ad modeling.</span><span data-lang-inline="pt">Nicho com alto volume de anúncios e competição acirrada. Boa base de pesquisa e modelagem de concorrentes.</span></div></div>
+      <div class="nicho-item"><div><div class="nicho-num"><span data-lang-inline="en">4. No scale</span><span data-lang-inline="pt">4. Sem escala</span></div><div class="nicho-name"><span data-lang-inline="en">Memory</span><span data-lang-inline="pt">Memória</span></div></div><div class="nicho-desc"><span data-lang-inline="en">Never scaled anything. Tested different angles and offers but couldn't find a combination that worked.</span><span data-lang-inline="pt">Nunca escalamos nada. Testamos ângulos e ofertas diferentes, mas não conseguimos encaixar nenhuma combinação que funcionasse.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contato">
+  <div class="section-inner">
+    <div class="section-tag">06 · <span data-lang-inline="en">Contact</span><span data-lang-inline="pt">Contato</span></div>
+    <div class="section-title"><span data-lang-inline="en">Contact</span><span data-lang-inline="pt">Contato</span></div>
+    <div class="section-divider"></div>
+    <div class="contact-grid">
+      <div class="contact-item"><span class="contact-label">Email</span><a class="contact-value" href="mailto:freitasbusiness6@gmail.com">freitasbusiness6@gmail.com</a></div>
+      <div class="contact-divider"></div>
+      <div class="contact-item"><span class="contact-label">WhatsApp</span><a class="contact-value" href="https://wa.me/5512997879386">+55 (12) 99787-9386</a></div>
+      <div class="contact-divider"></div>
+      <div class="contact-item"><span class="contact-label">Instagram</span><a class="contact-value" href="https://instagram.com/freitas_lll6" target="_blank">@freitas_lll6</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>&copy; 2026 Gabriel Freitas — Direct Response Copywriter</footer>
+
+<script>
+  // ── LANG ──────────────────────────────────────────────────────
+  function setLang(lang) {
+    document.body.className = 'lang-' + lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // ── ADS TAB ───────────────────────────────────────────────────
+  function switchTab(btn, panelId) {
+    document.querySelectorAll('.ads-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.ads-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── EXTRACT DRIVE ID ─────────────────────────────────────────
+  function extractId(input) {
+    input = input.trim();
+    const m = input.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+    if (/^[a-zA-Z0-9_-]{10,}$/.test(input)) return input;
+    return null;
+  }
+
+  // ── STORAGE ───────────────────────────────────────────────────
+  const STORAGE_KEY = 'gf_ads_v1';
+
+  function loadAds() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { videos: [], images: [] }; }
+    catch(e) { return { videos: [], images: [] }; }
+  }
+
+  function storeAds(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  // ── RENDER ADS ────────────────────────────────────────────────
+  function renderAds() {
+    const data = loadAds();
+
+    const vg = document.getElementById('grid-videos');
+    if (data.videos.length === 0) {
+      vg.innerHTML = '<div class="ads-empty">No video ads yet. Click "⚙ Manage Ads" to add.</div>';
+    } else {
+      vg.innerHTML = data.videos.map(v => `
+        <div class="ad-card">
+          <iframe src="https://drive.google.com/file/d/${v.id}/preview" allowfullscreen></iframe>
+          <div class="ad-card-label">${v.label || 'Ad'}</div>
+        </div>`).join('');
+    }
+
+    const ig = document.getElementById('grid-images');
+    if (data.images.length === 0) {
+      ig.innerHTML = '<div class="ads-empty">No image ads yet. Click "⚙ Manage Ads" to add.</div>';
+    } else {
+      ig.innerHTML = data.images.map(i => `
+        <div class="ad-card">
+          <img src="https://drive.google.com/uc?export=view&id=${i.id}" alt="${i.label || 'Ad'}" loading="lazy" />
+          <div class="ad-card-label">${i.label || 'Ad'}</div>
+        </div>`).join('');
+    }
+  }
+
+  // ── ADMIN PANEL ───────────────────────────────────────────────
+  function openAdmin() {
+    const data = loadAds();
+    const vr = document.getElementById('video-rows');
+    const ir = document.getElementById('image-rows');
+    vr.innerHTML = '';
+    ir.innerHTML = '';
+
+    if (data.videos.length === 0) addRow('video');
+    else data.videos.forEach(v => addRow('video', v.label, v.id));
+
+    if (data.images.length === 0) addRow('image');
+    else data.images.forEach(i => addRow('image', i.label, i.id));
+
+    document.getElementById('adminOverlay').classList.add('open');
+  }
+
+  function closeAdmin() {
+    document.getElementById('adminOverlay').classList.remove('open');
+  }
+
+  function addRow(type, label, id) {
+    const container = document.getElementById(type + '-rows');
+    const row = document.createElement('div');
+    row.className = 'admin-row';
+    row.innerHTML = `
+      <input class="label-input" type="text" placeholder="Label (e.g. ED Video #1)" value="${label||''}">
+      <input type="text" placeholder="Paste Google Drive link or file ID" value="${id||''}">
+      <button class="btn-remove" onclick="this.parentElement.remove()">×</button>`;
+    container.appendChild(row);
+  }
+
+  function saveAds() {
+    const videos = [];
+    document.querySelectorAll('#video-rows .admin-row').forEach(row => {
+      const label = row.querySelector('.label-input').value.trim();
+      const raw = row.querySelectorAll('input')[1].value.trim();
+      const id = extractId(raw) || raw;
+      if (id) videos.push({ label: label || 'Video Ad', id });
+    });
+
+    const images = [];
+    document.querySelectorAll('#image-rows .admin-row').forEach(row => {
+      const label = row.querySelector('.label-input').value.trim();
+      const raw = row.querySelectorAll('input')[1].value.trim();
+      const id = extractId(raw) || raw;
+      if (id) images.push({ label: label || 'Image Ad', id });
+    });
+
+    storeAds({ videos, images });
+    renderAds();
+    closeAdmin();
+  }
+
+  // Close overlay on background click
+  document.getElementById('adminOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeAdmin();
+  });
+
+  // Init
+  renderAds();
+</script>
+</body>
+</html>
